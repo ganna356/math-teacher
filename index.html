@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المعلم الرياضي - حل خطوة بخطوة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --accent: #f0a500;
+    --accent2: #e05c2a;
+    --accent3: #2ea043;
+    --text: #e6edf3;
+    --text-soft: #8b949e;
+    --text-muted: #484f58;
+    --matrix-color: #58a6ff;
+    --complex-color: #bc8cff;
+    --diff-color: #56d364;
+    --error: #f85149;
+    --step-bg: #161b22;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient
+      (ellipse at 20% 0%, rgba(240,165,0,0.07) 
+      0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%,
+       rgba(88,166,255,0.07) 0%, transparent 50%);
+  }
+
+  /* ─── Header ─── */
+  header {
+    text-align: center;
+    padding: 48px 24px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient
+    (180deg, rgba(240,165,0,0.05) 0%,
+     transparent 100%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.3);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+  h1 {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 900;
+    background: linear-gradient(135deg, 
+    var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+  .subtitle {
+    color: var(--text-soft);
+    font-size: 17px;
+    font-weight: 400;
+  }
+
+  /* ─── Main Layout ─── */
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── Topic Selector ─── */
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .topic-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    color: var(--text-soft);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .topic-btn .icon { font-size: 32px; display: block; margin-bottom: 8px; }
+  .topic-btn:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+  .topic-btn.active-matrix { border-color: var(--matrix-color); color: var(--matrix-color); background: rgba(88,166,255,0.08); }
+  .topic-btn.active-complex { border-color: var(--complex-color); color: var(--complex-color); background: rgba(188,140,255,0.08); }
+  .topic-btn.active-diff { border-color: var(--diff-color); color: var(--diff-color); background: rgba(86,211,100,0.08); }
+
+  /* ─── Panel ─── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 28px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .panel.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ─── Sub-operation Tabs ─── */
+  .op-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .op-tab {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-soft);
+    transition: all 0.15s;
+  }
+  .op-tab:hover { color: var(--text); border-color: var(--text-muted); }
+  .op-tab.active { color: var(--bg); font-weight: 700; }
+  .op-tab.active.m { background: var(--matrix-color); border-color: var(--matrix-color); }
+  .op-tab.active.c { background: var(--complex-color); border-color: var(--complex-color); }
+  .op-tab.active.d { background: var(--diff-color); border-color: var(--diff-color); }
+
+  /* ─── Inputs ─── */
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+    margin-bottom: 16px;
+  }
+  input:focus, select:focus 
+  { border-color: var(--accent); }
+  input::placeholder 
+  { color: var(--text-muted); }
+
+  .form-row { display: grid; 
+    grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-row-3 { display: grid;
+     grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ─── Matrix Grid ─── */
+  .matrix-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--matrix-color);
+    margin-bottom: 10px;
+  }
+  .matrix-grid {
+    display: inline-grid;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .matrix-grid input {
+    width: 60px;
+    text-align: center;
+    margin-bottom: 0;
+    padding: 8px;
+    font-size: 15px;
+  }
+  .matrices-row { display: flex; gap: 32px;
+     flex-wrap: wrap; align-items: flex-start; }
+  .matrix-op-sign {
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--text-muted);
+    align-self: center;
+    padding-top: 20px;
+  }
+
+  /* ─── Button ─── */
+  .solve-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .solve-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .solve-btn:hover::after { opacity: 1; }
+  .solve-btn:active { transform: scale(0.98); }
+  .solve-btn.matrix-btn { background: linear-gradient(135deg, var(--matrix-color), #1a6abf); color: #fff; }
+  .solve-btn.complex-btn { background: linear-gradient(135deg, var(--complex-color), #7a4fbf); color: #fff; }
+  .solve-btn.diff-btn { background: linear-gradient(135deg, var(--diff-color), #1a7a30); color: #fff; }
+
+  /* ─── Steps Output ─── */
+  #output { display: none; }
+  #output.visible { display: block; animation: fadeIn 0.4s ease; }
+
+  .steps-header {
+    font-family: 'Cairo', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .step-card {
+    background: var(--step-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    animation: stepIn 0.35s ease both;
+  }
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .step-card::before {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 0 14px 14px 0;
+  }
+  .step-card.matrix::before { background: var(--matrix-color); }
+  .step-card.complex::before { background: var(--complex-color); }
+  .step-card.diff::before { background: var(--diff-color); }
+
+  .step-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .step-explain {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .step-math {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'Tajawal', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.8;
+  }
+
+  .final-card {
+    background: linear-gradient(135deg, rgba(240,165,0,0.1), rgba(224,92,42,0.1));
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .final-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .final-value {
+    font-family: 'Cairo', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: pre-wrap;
+    line-height: 1.8;
+  }
+
+  .error-card {
+    background: rgba(248,81,73,0.1);
+    border: 1px solid var(--error);
+    border-radius: 12px;
+    padding: 18px 22px;
+    color: var(--error);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  /* ─── Divider ─── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* ─── Size controls ─── */
+  .size-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .size-row label { margin-bottom: 0; white-space: nowrap; }
+  .size-input {
+    width: 70px !important;
+    margin-bottom: 0 !important;
+    text-align: center;
+  }
+  .gen-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .gen-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 600px) {
+    .topic-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .form-row-3 { grid-template-columns: 1fr 1fr; }
+    .panel { padding: 20px; }
+    .matrices-row { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🎓 تعليمي · تفاعلي · خطوة بخطوة</div>
+  <h1>المعلم الرياضي</h1>
+  <p class="subtitle">حل مسائل الرياضيات خطوة بخطوة بالعربي</p>
+</header>
+
+<div class="container">
+
+  <!-- Topic Selection -->
+  <div class="topic-grid">
+    <button class="topic-btn" id="btn-matrix" onclick="selectTopic('matrix')">
+      <span class="icon">🔢</span>
+      المصفوفات
+    </button>
+    <button class="topic-btn" id="btn-complex" onclick="selectTopic('complex')">
+      <span class="icon">🔄</span>
+      الأعداد المركبة
+    </button>
+    <button class="topic-btn" id="btn-diff" onclick="selectTopic('diff')">
+      <span class="icon">📈</span>
+      المعادلات التفاضلية
+    </button>
+  </div>
+
+  <!-- ══════════════ MATRIX PANEL ══════════════ -->
+  <div class="panel" id="panel-matrix">
+    <div class="panel-title" style="color:var(--matrix-color)">🔢 المصفوفات</div>
+
+    <div class="op-tabs" id="matrix-ops">
+      <button class="op-tab m active" onclick="setMatrixOp('add',this)">الجمع</button>
+      <button class="op-tab m" onclick="setMatrixOp('mul',this)">الضرب</button>
+      <button class="op-tab m" onclick="setMatrixOp('trans',this)">المعكوس (Transpose)</button>
+      <button class="op-tab m" onclick="setMatrixOp('eq',this)">حل معادلة مصفوفة</button>
+    </div>
+
+    <!-- ADD / MUL -->
+    <div id="mat-two">
+      <div class="size-row">
+        <label>صفوف A:</label>
+        <input type="number" class="size-input" id="rowsA" value="2" min="1" max="4">
+        <label>أعمدة A:</label>
+        <input type="number" class="size-input" id="colsA" value="2" min="1" max="4">
+        <label>صفوف B:</label>
+        <input type="number" class="size-input" id="rowsB" value="2" min="1" max="4">
+        <label>أعمدة B:</label>
+        <input type="number" class="size-input" id="colsB" value="2" min="1" max="4">
+        <button class="gen-btn" onclick="generateMatrixInputs()">توليد الخانات ✦</button>
+      </div>
+      <div class="matrices-row">
+        <div>
+          <div class="matrix-label">المصفوفة A</div>
+          <div class="matrix-grid" id="gridA"></div>
+        </div>
+        <div class="matrix-op-sign" id="mat-sign">+</div>
+        <div>
+          <div class="matrix-label">المصفوفة B</div>
+          <div class="matrix-grid" id="gridB"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANS -->
+    <div id="mat-one" style="display:none">
+      <div class="size-row">
+        <label>صفوف:</label>
+        <input type="number" class="size-input" id="rowsT" value="2" min="1" max="4">
+        <label>أعمدة:</label>
+        <input type="number" class="size-input" id="colsT" value="3" min="1" max="4">
+        <button class="gen-btn" onclick="generateTransInput()">توليد الخانات ✦</button>
+      </div>
+      <div class="matrix-label">المصفوفة A</div>
+      <div class="matrix-grid" id="gridT"></div>
+    </div>
+
+    <!-- EQ: Ax = b -->
+    <div id="mat-eq" style="display:none">
+      <p style="color:var(--text-soft);font-size:14px;margin-bottom:16px;"
+      >نحل معادلة على الشكل: A·x = b (بحيث A مصفوفة مربعة 2×2)</p>
+      <div class="form-row">
+        <div>
+          <div class="matrix-label">المصفوفة A (2×2)</div>
+          <div class="matrix-grid" id="gridEqA" style="grid-template-columns:repeat(2,1fr)"></div>
+        </div>
+        <div>
+          <div class="matrix-label">المتجه b (2×1)</div>
+          <div class="matrix-grid" id="gridEqB" style="grid-template-columns:1fr"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="solve-btn matrix-btn" onclick="solveMatrix()">⚡ احسب</button>
+  </div>
+
+  <!-- ══════════════ COMPLEX PANEL ══════════════ -->
+  <div class="panel" id="panel-complex">
+    <div class="panel-title" style="color:var(--complex-color)">🔄 الأعداد المركبة</div>
+
+    <div class="op-tabs">
+      <button class="op-tab c active" onclick="setComplexOp('add',this)">الجمع</button>
+      <button class="op-tab c" onclick="setComplexOp('sub',this)">الطرح</button>
+      <button class="op-tab c" onclick="setComplexOp('mul',this)">الضرب</button>
+      <button class="op-tab c" onclick="setComplexOp('div',this)">القسمة</button>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label>العدد الأول (a + bi)</label>
+        <div class="form-row">
+          <div><label>الجزء الحقيقي a₁</label><input type="number" id="c1r" value="3" step="any"></div>
+          <div><label>الجزء التخيلي b₁</label><input type="number" id="c1i" value="4" step="any"></div>
+        </div>
+      </div>
+      <div>
+        <label>العدد الثاني (c + di)</label>
+        <div class="form-row">
+          <div><label>الجزء الحقيقي a₂</label><input type="number" id="c2r" value="1" step="any"></div>
+          <div><label>الجزء التخيلي b₂</label><input type="number" id="c2i" value="-2" step="any"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="solve-btn complex-btn" onclick="solveComplex()">⚡ احسب</button>
+  </div>
+
+  <!-- ══════════════ DIFF PANEL ══════════════ -->
+  <div class="panel" id="panel-diff">
+    <div class="panel-title" style="color:var(--diff-color)">📈 المعادلات التفاضلية</div>
+
+    <div class="op-tabs">
+      <button class="op-tab d active" onclick="setDiffOp('sep',this)">فصل المتغيرات</button>
+      <button class="op-tab d" onclick="setDiffOp('linear',this)">معادلة خطية من الدرجة الأولى</button>
+      <button class="op-tab d" onclick="setDiffOp('second',this)">معادلة من الدرجة الثانية</button>
+    </div>
+
+    <!-- Separable: dy/dx = f(x)·g(y) -->
+    <div id="diff-sep">
+      <p style="color:var(--text-soft);font-size:14px;margin-bottom:16px;">نحل: <strong style="color:var(--diff-color)">dy/dx = k·xⁿ</strong> (معادلة قابلة للفصل بسيطة)</p>
+      <div class="form-row">
+        <div><label>المعامل k</label><input type="number" id="sep-k" value="2" step="any"></div>
+        <div><label>الأس n</label><input type="number" id="sep-n" value="1" step="1"></div>
+      </div>
+      <div class="form-row">
+        <div><label>الشرط الابتدائي x₀</label><input type="number" id="sep-x0" value="0" step="any"></div>
+        <div><label>الشرط الابتدائي y₀</label><input type="number" id="sep-y0" value="1" step="any"></div>
+      </div>
+    </div>
+
+    <!-- Linear: dy/dx + P(x)y = Q(x) -->
+    <div id="diff-linear" style="display:none">
+      <p style="color:var(--text-soft);font-size:14px;margin-bottom:16px;">نحل: <strong style="color:var(--diff-color)">dy/dx + p·y = q</strong> (p, q ثوابت)</p>
+      <div class="form-row">
+        <div><label>المعامل p</label><input type="number" id="lin-p" value="2" step="any"></div>
+        <div><label>المعامل q</label><input type="number" id="lin-q" value="4" step="any"></div>
+      </div>
+      <div class="form-row">
+        <div><label>الشرط الابتدائي x₀</label><input type="number" id="lin-x0" value="0" step="any"></div>
+        <div><label>الشرط الابتدائي y₀</label><input type="number" id="lin-y0" value="0" step="any"></div>
+      </div>
+    </div>
+
+    <!-- Second order: ay'' + by' + cy = 0 -->
+    <div id="diff-second" style="display:none">
+      <p style="color:var(--text-soft);font-size:14px;margin-bottom:16px;">نحل: <strong style="color:var(--diff-color)">a·y'' + b·y' + c·y = 0</strong></p>
+      <div class="form-row-3">
+        <div><label>المعامل a</label><input type="number" id="sec-a" value="1" step="any"></div>
+        <div><label>المعامل b</label><input type="number" id="sec-b" value="-5" step="any"></div>
+        <div><label>المعامل c</label><input type="number" id="sec-c" value="6" step="any"></div>
+      </div>
+    </div>
+
+    <button class="solve-btn diff-btn" onclick="solveDiff()">⚡ احسب</button>
+  </div>
+
+  <!-- ══════════════ OUTPUT ══════════════ -->
+  <div id="output">
+    <div class="divider"></div>
+    <div class="steps-header">🧮 الحل خطوة بخطوة</div>
+    <div id="steps-container"></div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let currentTopic = null;
+let matrixOp = 'add';
+let complexOp = 'add';
+let diffOp = 'sep';
+
+// ─────────────────────────────────────────────
+//  TOPIC SELECTION
+// ─────────────────────────────────────────────
+function selectTopic(t) {
+  currentTopic = t;
+  ['matrix','complex','diff'].forEach(x => {
+    document.getElementById('panel-'+x).classList.remove('visible');
+    document.getElementById('btn-'+x).className = 'topic-btn';
+  });
+  document.getElementById('panel-'+t).classList.add('visible');
+  const cls = t === 'matrix' ? 'active-matrix' : t === 'complex' ? 'active-complex' : 'active-diff';
+  document.getElementById('btn-'+t).classList.add(cls);
+  hideOutput();
+
+  // Auto-generate matrix inputs on first open
+  if (t === 'matrix') {
+    generateMatrixInputs();
+    generateEqInputs();
+  }
+}
+
+// ─────────────────────────────────────────────
+//  OPERATION TABS
+// ─────────────────────────────────────────────
+function setMatrixOp(op, el) {
+  matrixOp = op;
+  document.querySelectorAll('#panel-matrix .op-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mat-two').style.display = (op==='add'||op==='mul') ? 'block' : 'none';
+  document.getElementById('mat-one').style.display = op==='trans' ? 'block' : 'none';
+  document.getElementById('mat-eq').style.display  = op==='eq'    ? 'block' : 'none';
+  document.getElementById('mat-sign').textContent  = op==='add'   ? '+' : '×';
+  hideOutput();
+  if (op === 'trans') generateTransInput();
+  if (op === 'eq') generateEqInputs();
+}
+
+function setComplexOp(op, el) {
+  complexOp = op;
+  document.querySelectorAll('#panel-complex .op-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  hideOutput();
+}
+
+function setDiffOp(op, el) {
+  diffOp = op;
+  document.querySelectorAll('#panel-diff .op-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  ['sep','linear','second'].forEach(k => document.getElementById('diff-'+k).style.display = 'none');
+  document.getElementById('diff-'+op).style.display = 'block';
+  hideOutput();
+}
+
+// ─────────────────────────────────────────────
+//  MATRIX INPUT GENERATION
+// ─────────────────────────────────────────────
+function generateMatrixInputs() {
+  const rA = parseInt(document.getElementById('rowsA').value)||2;
+  const cA = parseInt(document.getElementById('colsA').value)||2;
+  const rB = parseInt(document.getElementById('rowsB').value)||2;
+  const cB = parseInt(document.getElementById('colsB').value)||2;
+  buildGrid('gridA', rA, cA, 'a');
+  buildGrid('gridB', rB, cB, 'b');
+}
+
+function generateTransInput() {
+  const r = parseInt(document.getElementById('rowsT').value)||2;
+  const c = parseInt(document.getElementById('colsT').value)||3;
+  buildGrid('gridT', r, c, 't');
+}
+
+function generateEqInputs() {
+  buildGrid('gridEqA', 2, 2, 'ea');
+  buildGrid('gridEqB', 2, 1, 'eb');
+  // Set default values
+  ['ea_0_0','ea_0_1','ea_1_0','ea_1_1'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (el && el.value === '') el.value = [2,1,5,3][i];
+  });
+  ['eb_0_0','eb_1_0'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (el && el.value === '') el.value = [8,13][i];
+  });
+}
+
+function buildGrid(containerId, rows, cols, prefix) {
+  const g = document.getElementById(containerId);
+  g.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  g.innerHTML = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.id = `${prefix}_${r}_${c}`;
+      inp.value = Math.floor(Math.random()*9)+1;
+      inp.step = 'any';
+      g.appendChild(inp);
+    }
+  }
+}
+
+function readGrid(prefix, rows, cols) {
+  const m = [];
+  for (let r = 0; r < rows; r++) {
+    m[r] = [];
+    for (let c = 0; c < cols; c++) {
+      const v = parseFloat
+      (document.getElementById(`${prefix}_${r}_${c}`).value);
+      if (isNaN(v)) throw new Error
+      ('في قيم فاضية أو غلط في المصفوفة!');
+      m[r][c] = v;
+    }
+  }
+  return m;
+}
+
+// ─────────────────────────────────────────────
+//  MATRIX SOLVER
+// ─────────────────────────────────────────────
+function solveMatrix() {
+  const steps = [];
+  try {
+    if (matrixOp === 'add') {
+      const rA = parseInt(document.getElementById('rowsA').value);
+      const cA = parseInt(document.getElementById('colsA').value);
+      const rB = parseInt(document.getElementById('rowsB').value);
+      const cB = parseInt(document.getElementById('colsB').value);
+      const A = readGrid('a', rA, cA);
+      const B = readGrid('b', rB, cB);
+
+      steps.push({ num: '01', explain: '🔍 أول خطوة: نتأكد إن الأبعاد متساوية', math:
+        `المصفوفة A: ${rA}×${cA}\nالمصفوفة B: ${rB}×${cB}` });
+
+      if (rA !== rB || cA !== cB) throw new Error(`مينفعش نجمع! المصفوفة A (${rA}×${cA}) والمصفوفة B (${rB}×${cB}) لازم يكون ليهم نفس الأبعاد 🚫`);
+
+      steps.push({ num: '02', explain: '✅ تمام! الأبعاد متساوية، ينفع نجمع', math:
+        `الصفوف: ${rA} = ${rB} ✓\nالأعمدة: ${cA} = ${cB} ✓` });
+
+      steps.push({ num: '03', explain: '➕ دلوقتي هنجمع كل عنصر في A مع العنصر اللي في نفس المكان في B', math:
+        `A[i][j] + B[i][j] لكل i وj` });
+
+      const C = Array.from({length:rA}, (_,i) => Array.from({length:cA}, (_,j) => A[i][j] + B[i][j]));
+      let detailStr = '';
+      for (let i = 0; i < rA; i++) for (let j = 0; j < cA; j++) {
+        detailStr += `C[${i+1}][${j+1}] = ${A[i][j]} + ${B[i][j]} = ${C[i][j]}\n`;
+      }
+      steps.push({ num: '04', explain: '🧮 الحسابات التفصيلية لكل عنصر', math: detailStr.trim() });
+      steps.push({ num: '05', explain: '🎉 النتيجة النهائية C = A + B', math: matStr(C), final: true });
+
+    } else if (matrixOp === 'mul') {
+      const rA = parseInt(document.getElementById('rowsA').value);
+      const cA = parseInt(document.getElementById('colsA').value);
+      const rB = parseInt(document.getElementById('rowsB').value);
+      const cB = parseInt(document.getElementById('colsB').value);
+      const A = readGrid('a', rA, cA);
+      const B = readGrid('b', rB, cB);
+
+      steps.push({ num: '01', explain: '🔍 أول خطوة: نتأكد إن عدد أعمدة A = عدد صفوف B', math:
+        `المصفوفة A: ${rA}×${cA}\nالمصفوفة B: ${rB}×${cB}` });
+
+      if (cA !== rB) throw new Error(`مينفعش نضرب! عدد أعمدة A (${cA}) لازم يساوي عدد صفوف B (${rB}) 🚫`);
+
+      steps.push({ num: '02', explain: `✅ تمام! ${cA} = ${rB}، ينفع نضرب، والناتج هيكون ${rA}×${cB}`, math:
+        `النتيجة C هتكون: ${rA}×${cB}` });
+
+      steps.push({ num: '03', explain: '✏️ طريقة الحساب: C[i][j] = مجموع ضرب صف i في A × عمود j في B', math:
+        `C[i][j] = Σ A[i][k] × B[k][j]` });
+
+      const C = Array.from({length:rA}, (_,i) =>
+        Array.from({length:cB}, (_,j) =>
+          A[i].reduce((sum,_,k) => sum + A[i][k]*B[k][j], 0)));
+
+      let detailStr = '';
+      for (let i = 0; i < rA; i++) for (let j = 0; j < cB; j++) {
+        const parts = A[i].map((v,k) => `${v}×${B[k][j]}`).join(' + ');
+        detailStr += `C[${i+1}][${j+1}] = ${parts} = ${C[i][j]}\n`;
+      }
+      steps.push({ num: '04', explain: '🧮 الحسابات التفصيلية', math: detailStr.trim() });
+      steps.push({ num: '05', explain: '🎉 النتيجة النهائية C = A × B', math: matStr(C), final: true });
+
+    } else if (matrixOp === 'trans') {
+      const r = parseInt(document.getElementById('rowsT').value);
+      const c = parseInt(document.getElementById('colsT').value);
+      const A = readGrid('t', r, c);
+
+      steps.push({ num: '01', explain: '🔍 بنقرأ المصفوفة الأصلية A', math:
+        `الحجم: ${r}×${c}\n${matStr(A)}` });
+
+      steps.push({ num: '02', explain: '📐 المعكوس (Transpose) معناه إننا نحول الصفوف لأعمدة والعكس', math:
+        `لو A كانت ${r}×${c}، المعكوس Aᵀ هيكون ${c}×${r}` });
+
+      steps.push({ num: '03', explain: '🔄 القاعدة: Aᵀ[i][j] = A[j][i] — يعني بنعكس المواضع', math:
+        `كل عنصر في السطر i والعمود j بينقل لسطر j وعمود i` });
+
+      const T = Array.from({length:c}, (_,j) => Array.from({length:r}, (_,i) => A[i][j]));
+      let detail = '';
+      for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+        detail += `Aᵀ[${j+1}][${i+1}] = A[${i+1}][${j+1}] = ${A[i][j]}\n`;
+      }
+      steps.push({ num: '04', explain: '🧮 تفاصيل النقل', math: detail.trim() });
+      steps.push({ num: '05', explain: '🎉 النتيجة: Aᵀ', math: matStr(T), final: true });
+
+    } else if (matrixOp === 'eq') {
+      // Solve 2x2 system Ax = b using Cramer's rule
+      const A = readGrid('ea', 2, 2);
+      const b = readGrid('eb', 2, 1);
+      const [[a11,a12],[a21,a22]] = A;
+      const [b1, b2] = [b[0][0], b[1][0]];
+
+      steps.push({ num: '01', explain: '📋 بنقرأ المعادلة: A·x = b', math:
+        `A = \n${matStr(A)}\nb = [${b1}, ${b2}]ᵀ` });
+
+      steps.push({ num: '02', explain: '🔍 بنحسب محدد المصفوفة A (det(A)) باستخدام قانون بسيط', math:
+        `det(A) = a₁₁×a₂₂ - a₁₂×a₂₁\ndet(A) = ${a11}×${a22} - ${a12}×${a21}` });
+
+      const det = a11*a22 - a12*a21;
+      steps.push({ num: '03', explain: `🔢 ناتج المحدد = ${det}`, math: `det(A) = ${det}` });
+
+      if (Math.abs(det) < 1e-10) throw new Error('المحدد = صفر! المعادلة دي مالهاش حل وحيد 🚫');
+
+      steps.push({ num: '04', explain: '✅ المحدد ≠ صفر، يعني في حل وحيد 🎯', math:
+        `det(A) = ${det} ≠ 0` });
+
+      steps.push({ num: '05', explain: '📐 بنحسب x₁ بقاعدة كرامر: det(A₁)/det(A)', math:
+        `A₁ = نضع b مكان العمود الأول\ndet(A₁) = ${b1}×${a22} - ${a12}×${b2} = ${b1*a22 - a12*b2}` });
+
+      const x1 = (b1*a22 - a12*b2) / det;
+
+      steps.push({ num: '06', explain: '📐 بنحسب x₂ بقاعدة كرامر: det(A₂)/det(A)', math:
+        `A₂ = نضع b مكان العمود الثاني\ndet(A₂) = ${a11}×${b2} - ${b1}×${a21} = ${a11*b2 - b1*a21}` });
+
+      const x2 = (a11*b2 - b1*a21) / det;
+
+      steps.push({ num: '07', explain: '🎉 الحل النهائي لمجهولي المعادلة', math:
+        `x₁ = ${fmt(x1)}\nx₂ = ${fmt(x2)}`, final: true });
+    }
+  } catch(e) {
+    renderOutput(steps, null, e.message);
+    return;
+  }
+  const finalStep = steps.find(s => s.final);
+  renderOutput(steps.filter(s => !s.final), finalStep ? finalStep.math : '', null);
+}
+
+// ─────────────────────────────────────────────
+//  COMPLEX SOLVER
+// ─────────────────────────────────────────────
+function solveComplex() {
+  const steps = [];
+  try {
+    const a = parseFloat(document.getElementById('c1r').value);
+    const b = parseFloat(document.getElementById('c1i').value);
+    const c = parseFloat(document.getElementById('c2r').value);
+    const d = parseFloat(document.getElementById('c2i').value);
+
+    if ([a,b,c,d].some(isNaN)) throw new Error('في قيم مش صح! ادخل أرقام صحيحة 🚫');
+
+    const cStr = (r,i) => `${r} ${i>=0?'+':'-'} ${Math.abs(i)}i`;
+    steps.push({ num: '01', explain: '📋 بنقرأ العددين المركبين', math:
+      `z₁ = ${cStr(a,b)}\nz₂ = ${cStr(c,d)}` });
+
+    if (complexOp === 'add') {
+      steps.push({ num: '02', explain: '➕ الجمع: بنجمع الجزء الحقيقي مع الحقيقي، والتخيلي مع التخيلي', math:
+        `الجزء الحقيقي: ${a} + ${c} = ${a+c}\nالجزء التخيلي: ${b} + ${d} = ${b+d}` });
+      steps.push({ num: '03', explain: '🎉 النتيجة', math: `z = ${cStr(a+c, b+d)}`, final: true });
+
+    } else if (complexOp === 'sub') {
+      steps.push({ num: '02', explain: '➖ الطرح: بنطرح الجزء الحقيقي من الحقيقي، والتخيلي من التخيلي', math:
+        `الجزء الحقيقي: ${a} - ${c} = ${a-c}\nالجزء التخيلي: ${b} - ${d} = ${b-d}` });
+      steps.push({ num: '03', explain: '🎉 النتيجة', math: `z = ${cStr(a-c, b-d)}`, final: true });
+
+    } else if (complexOp === 'mul') {
+      steps.push({ num: '02', explain: '✖️ الضرب: بنوسع القوسين زي الجبر العادي', math:
+        `(${a} + ${b}i)(${c} + ${d}i)` });
+      steps.push({ num: '03', explain: '🔢 بنطبق: (ac - bd) + (ad + bc)i', math:
+        `ac = ${a}×${c} = ${a*c}\nbd = ${b}×${d} = ${b*d}\nad = ${a}×${d} = ${a*d}\nbc = ${b}×${c} = ${b*c}` });
+      const rr = a*c - b*d, ri = a*d + b*c;
+      steps.push({ num: '04', explain: '🎉 النتيجة', math:
+        `الجزء الحقيقي: ${a*c} - ${b*d} = ${rr}\nالجزء التخيلي: ${a*d} + ${b*c} = ${ri}\nz = ${cStr(rr,ri)}`, final: true });
+
+    } else if (complexOp === 'div') {
+      if (c === 0 && d === 0) throw new Error('مينفعش القسمة على صفر! 🚫');
+      steps.push({ num: '02', explain: '➗ القسمة: بنضرب البسط والمقام في المرافق (conjugate) للمقام', math:
+        `المرافق لـ z₂ = ${cStr(c,d)} هو: ${cStr(c,-d)}` });
+      const denom = c*c + d*d;
+      steps.push({ num: '03', explain: '🔢 بنحسب المقام: c² + d²', math:
+        `${c}² + ${d}² = ${c*c} + ${d*d} = ${denom}` });
+      const numR = a*c + b*d, numI = b*c - a*d;
+      steps.push({ num: '04', explain: '🔢 بنحسب البسط: (ac+bd) + (bc-ad)i', math:
+        `الجزء الحقيقي: ${a}×${c} + ${b}×${d} = ${numR}\nالجزء التخيلي: ${b}×${c} - ${a}×${d} = ${numI}` });
+      const rr = numR/denom, ri = numI/denom;
+      steps.push({ num: '05', explain: '🎉 النتيجة: بنقسم البسط على المقام', math:
+        `z = ${fmt(rr)} + ${fmt(ri)}i\n  = ${cStr(fmt(rr), ri)}`, final: true });
+    }
+  } catch(e) {
+    renderOutput(steps, null, e.message);
+    return;
+  }
+  const finalStep = steps.find(s => s.final);
+  renderOutput(steps.filter(s => !s.final), finalStep ? finalStep.math : '', null);
+}
+
+// ─────────────────────────────────────────────
+//  DIFFERENTIAL EQUATIONS SOLVER
+// ─────────────────────────────────────────────
+function solveDiff() {
+  const steps = [];
+  try {
+    if (diffOp === 'sep') {
+      const k = parseFloat(document.getElementById('sep-k').value);
+      const n = parseInt(document.getElementById('sep-n').value);
+      const x0 = parseFloat(document.getElementById('sep-x0').value);
+      const y0 = parseFloat(document.getElementById('sep-y0').value);
+
+      if ([k,n,x0,y0].some(isNaN)) throw new Error('في قيم مش صح! ادخل أرقام 🚫');
+
+      steps.push({ num: '01', explain: '📋 بنكتب المعادلة التفاضلية اللي هنحلها', math:
+        `dy/dx = ${k}·x^${n}` });
+
+      steps.push({ num: '02', explain: '🔀 بنفصل المتغيرات: dy على شمال، dx على يمين', math:
+        `dy = ${k}·x^${n} dx` });
+
+      steps.push({ num: '03', explain: '∫ بنكمّل (نجمّع) الاتنين جانبين', math:
+        `∫ dy = ∫ ${k}·x^${n} dx` });
+
+      const newN = n + 1;
+      const coeff = k / newN;
+      steps.push({ num: '04', explain: `🧮 بنطبق قاعدة التكامل: ∫xⁿ = xⁿ⁺¹/(n+1)`, math:
+        `y = ${fmt(coeff)}·x^${newN} + C\n(لأن ${k}/${newN} = ${fmt(coeff)})` });
+
+      // Apply initial condition
+      const C = y0 - coeff * Math.pow(x0, newN);
+      steps.push({ num: '05', explain: `🎯 بنطبق الشرط الابتدائي: y(${x0}) = ${y0} نلاقي C`, math:
+        `${y0} = ${fmt(coeff)}·${x0}^${newN} + C\n${y0} = ${fmt(coeff * Math.pow(x0, newN))} + C\nC = ${fmt(C)}` });
+
+      const sign = C >= 0 ? '+' : '';
+      steps.push({ num: '06', explain: '🎉 الحل النهائي', math:
+        `y = ${fmt(coeff)}·x^${newN} ${sign} ${fmt(C)}`, final: true });
+
+    } else if (diffOp === 'linear') {
+      const p = parseFloat(document.getElementById('lin-p').value);
+      const q = parseFloat(document.getElementById('lin-q').value);
+      const x0 = parseFloat(document.getElementById('lin-x0').value);
+      const y0 = parseFloat(document.getElementById('lin-y0').value);
+
+      if ([p,q,x0,y0].some(isNaN)) throw new Error('في قيم مش صح! ادخل أرقام 🚫');
+
+      steps.push({ num: '01', explain: '📋 المعادلة الخطية من الدرجة الأولى', math:
+        `dy/dx + ${p}·y = ${q}` });
+
+      steps.push({ num: '02', explain: '🔑 بنلاقي عامل التكامل (Integrating Factor) = e^(∫p dx)', math:
+        `μ(x) = e^(∫${p} dx) = e^(${p}x)` });
+
+      steps.push({ num: '03', explain: '✖️ بنضرب الاتنين جانبين في عامل التكامل', math:
+        `e^(${p}x)·dy/dx + ${p}·e^(${p}x)·y = ${q}·e^(${p}x)` });
+
+      steps.push({ num: '04', explain: '🔀 الجانب الأيسر بقى مشتقة حاصل ضرب', math:
+        `d/dx[e^(${p}x)·y] = ${q}·e^(${p}x)` });
+
+      steps.push({ num: '05', explain: '∫ بنكمّل الاتنين جانبين', math:
+        `e^(${p}x)·y = ∫ ${q}·e^(${p}x) dx\ne^(${p}x)·y = ${fmt(q/p)}·e^(${p}x) + C` });
+
+      steps.push({ num: '06', explain: '➗ بنقسم على عامل التكامل عشان نلاقي y', math:
+        `y = ${fmt(q/p)} + C·e^(-${p}x)` });
+
+      const C = y0 - q/p;
+      steps.push({ num: '07', explain: `🎯 بنطبق الشرط الابتدائي y(${x0}) = ${y0}`, math:
+        `${y0} = ${fmt(q/p)} + C·e^(-${p}·${x0})\n${y0} = ${fmt(q/p)} + C·${fmt(Math.exp(-p*x0))}\nC = ${fmt(C / Math.exp(-p*x0))}` });
+
+      const Cval = C / Math.exp(-p*x0);
+      const sign = Cval >= 0 ? '+' : '';
+      steps.push({ num: '08', explain: '🎉 الحل النهائي', math:
+        `y = ${fmt(q/p)} ${sign} ${fmt(Cval)}·e^(-${p}x)`, final: true });
+
+    } else if (diffOp === 'second') {
+      const a = parseFloat(document.getElementById('sec-a').value);
+      const b = parseFloat(document.getElementById('sec-b').value);
+      const c = parseFloat(document.getElementById('sec-c').value);
+
+      if ([a,b,c].some(isNaN)) throw new Error('في قيم مش صح! ادخل أرقام 🚫');
+      if (a === 0) throw new Error('المعامل a لازم ≠ صفر في معادلة الدرجة الثانية 🚫');
+
+      steps.push({ num: '01', explain: '📋 المعادلة التفاضلية من الدرجة الثانية', math:
+        `${a}·y'' + ${b}·y' + ${c}·y = 0` });
+
+      steps.push({ num: '02', explain: '🔑 بنكتب المعادلة المميزة (Characteristic Equation)', math:
+        `${a}·r² + ${b}·r + ${c} = 0` });
+
+      steps.push({ num: '03', explain: '🧮 بنحسب المميز Δ = b² - 4ac', math:
+        `Δ = ${b}² - 4·${a}·${c}\nΔ = ${b*b} - ${4*a*c}\nΔ = ${b*b - 4*a*c}` });
+
+      const disc = b*b - 4*a*c;
+
+      if (disc > 0) {
+        const r1 = (-b + Math.sqrt(disc)) / (2*a);
+        const r2 = (-b - Math.sqrt(disc)) / (2*a);
+        steps.push({ num: '04', explain: '✅ Δ > 0 ← في جذران حقيقيان مختلفان', math:
+          `r = (-b ± √Δ) / (2a)\nr₁ = (${-b} + ${fmt(Math.sqrt(disc))}) / ${2*a} = ${fmt(r1)}\nr₂ = (${-b} - ${fmt(Math.sqrt(disc))}) / ${2*a} = ${fmt(r2)}` });
+        steps.push({ num: '05', explain: '🎉 الحل العام', math:
+          `y = C₁·e^(${fmt(r1)}x) + C₂·e^(${fmt(r2)}x)`, final: true });
+
+      } else if (Math.abs(disc) < 1e-10) {
+        const r = -b / (2*a);
+        steps.push({ num: '04', explain: '⚠️ Δ = 0 ← جذر مكرر واحد', math:
+          `r = -b / (2a) = ${-b} / ${2*a} = ${fmt(r)}` });
+        steps.push({ num: '05', explain: '🎉 الحل العام', math:
+          `y = (C₁ + C₂·x)·e^(${fmt(r)}x)`, final: true });
+
+      } else {
+        const alpha = -b / (2*a);
+        const beta = Math.sqrt(-disc) / (2*a);
+        steps.push({ num: '04', explain: '🔄 Δ < 0 ← جذران مركبان (تخيليان)', math:
+          `α = -b/(2a) = ${fmt(alpha)}\nβ = √(-Δ)/(2a) = ${fmt(beta)}\nr = α ± βi = ${fmt(alpha)} ± ${fmt(beta)}i` });
+        steps.push({ num: '05', explain: '🎉 الحل العام باستخدام دالتي الجيب وجيب التمام', math:
+          `y = e^(${fmt(alpha)}x)·[C₁·cos(${fmt(beta)}x) + C₂·sin(${fmt(beta)}x)]`, final: true });
+      }
+    }
+  } catch(e) {
+    renderOutput(steps, null, e.message);
+    return;
+  }
+  const finalStep = steps.find(s => s.final);
+  renderOutput(steps.filter(s => !s.final), finalStep ? finalStep.math : '', null);
+}
+
+// ─────────────────────────────────────────────
+//  RENDER OUTPUT
+// ─────────────────────────────────────────────
+function renderOutput(steps, finalAnswer, errorMsg) {
+  const container = document.getElementById('steps-container');
+  container.innerHTML = '';
+
+  if (errorMsg) {
+    container.innerHTML = `<div class="error-card">⚠️ خطأ: ${errorMsg}</div>`;
+    showOutput();
+    return;
+  }
+
+  const cls = currentTopic;
+  steps.forEach((s, idx) => {
+    const card = document.createElement('div');
+    card.className = `step-card ${cls}`;
+    card.style.animationDelay = `${idx * 80}ms`;
+    card.innerHTML = `
+      <div class="step-num">خطوة ${s.num}</div>
+      <div class="step-explain">${s.explain}</div>
+      ${s.math ? `<div class="step-math">${s.math}</div>` : ''}
+    `;
+    container.appendChild(card);
+  });
+
+  if (finalAnswer) {
+    const final = document.createElement('div');
+    final.className = 'final-card';
+    final.style.animationDelay = `${steps.length * 80}ms`;
+    final.innerHTML = `
+      <div class="final-label">✨ الإجابة النهائية</div>
+      <div class="final-value">${finalAnswer}</div>
+    `;
+    container.appendChild(final);
+  }
+
+  showOutput();
+}
+
+function showOutput() {
+  const out = document.getElementById('output');
+  out.classList.add('visible');
+  setTimeout(() => out.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function hideOutput() {
+  document.getElementById('output').classList.remove('visible');
+}
+
+// ─────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────
+function fmt(n) {
+  if (typeof n !== 'number' || isNaN(n)) return '?';
+  return Math.abs(n - Math.round(n)) < 1e-9 ? Math.round(n).toString() : parseFloat(n.toFixed(4)).toString();
+}
+
+function matStr(m) {
+  return m.map(row => '[ ' + row.map(fmt).join('  ') + ' ]').join('\n');
+}
+
+// ─────────────────────────────────────────────
+//  INIT — open matrix by default
+// ─────────────────────────────────────────────
+window.onload = () => selectTopic('matrix');
+</script>
+</body>
+</html>
